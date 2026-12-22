@@ -8,6 +8,14 @@ A full-stack airport management system built security-first: a **React** passeng
 
 Passengers search flights, pick seats, pay and receive a digitally signed QR boarding pass. Check-in agents, crew, security staff and administrators each get a role-specific dashboard behind mandatory two-factor authentication.
 
+| Search and book flights | Choose seats, priced by class |
+|---|---|
+| ![Flight search with prices, times and seats left](docs/screenshots/search.png) | ![Seat map with first and business class and two selected seats](docs/screenshots/seats.png) |
+| **Signed boarding pass with a QR code** | **Live analytics for administrators** |
+| ![Boarding pass with passenger, gate, seat and QR code](docs/screenshots/boarding-pass.png) | ![Analytics page with check-ins, revenue and flights](docs/screenshots/analytics.png) |
+
+*Screens from a local run with the built-in demo data.*
+
 ## Highlights
 - **Defence in depth:** Argon2 hashing, account lockout and rate limiting, JWT with server-side role-based access control for five roles, and mandatory TOTP / emailed-OTP 2FA for staff.
 - **Data protection:** passenger PII encrypted at rest with AES-256-GCM; card numbers are never stored (tokenised reference and last 4 digits only).
