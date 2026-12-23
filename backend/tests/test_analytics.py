@@ -22,13 +22,20 @@ class TestAnalyticsAccessControl:
 
 
 class TestAnalyticsRealData:
-    def test_overview_counts_todays_flight(self, client, admin_account, sample_flight):
-        token = _admin_token(client, admin_account)
-        resp = client.get("/api/v1/admin/analytics/overview", headers=auth_headers(token))
-        assert resp.status_code == 200
-        body = resp.json()
-        assert body["flights_today"] >= 1  # sample_flight departs in 2h, i.e. today
-        assert "monitoring_note" in body
+    def test_overview_counts_todays_flight(self, client, admin_account, sample_flight, db_session):
+        headers = auth_headers(_admin_token(client, admin_account))
+
+        def flights_today(departure):
+            sample_flight.departure_time = departure
+            db_session.commit()
+            resp = client.get("/api/v1/admin/analytics/overview", headers=headers)
+            assert resp.status_code == 200
+            assert "monitoring_note" in resp.json()
+            return resp.json()["flights_today"]
+
+        # A fixed time of day, because "2 hours from now" is already tomorrow after 22:00 UTC.
+        noon = datetime.utcnow().replace(hour=12, minute=0, second=0, microsecond=0)
+        assert flights_today(noon) == flights_today(noon + timedelta(days=1)) + 1
 
     def test_overview_revenue_reflects_real_payment(self, client, admin_account, passenger_account, sample_flight):
         pax_token = _passenger_token(client, passenger_account)
